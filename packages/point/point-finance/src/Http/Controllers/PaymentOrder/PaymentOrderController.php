@@ -69,8 +69,7 @@ class PaymentOrderController extends Controller
             return back();
         }
         $view->person = Person::find(app('request')->input('person_id'));
-        // $view->list_coa = Coa::getNonSubledgerAndNotInSettingJournal();
-        $view->list_coa = Coa::getByPosition('Expense');
+        $view->list_coa = Coa::getNonSubledgerAndNotInSettingJournal();
         $view->list_allocation = Allocation::active()->get();
         $view->list_user_approval = UserHelper::getAllUser();
         $view->list_cash_advance = CashAdvance::joinFormulir()->notArchived()->notCanceled()->selectOriginal()
@@ -211,8 +210,7 @@ class PaymentOrderController extends Controller
 
         $view = view('point-finance::app.finance.point.payment-order.edit');
         $view->payment_order = PaymentOrder::find($id);
-        // $view->list_coa = Coa::getNonSubledger();
-        $view->list_coa = Coa::getByPosition('Expense');
+        $view->list_coa = Coa::getNonSubledgerAndNotInSettingJournal();
         $view->list_allocation = Allocation::active()->get();
         $view->list_user_approval = UserHelper::getAllUser();
         $view->coa_expense = CoaPosition::where("name", "Expense")->first();
