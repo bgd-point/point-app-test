@@ -1,5 +1,3 @@
-// CREATE
-
 @extends('core::app.layout')
 
 @section('content')
@@ -58,7 +56,7 @@
                 <div class="form-group">
                     <label class="col-md-3 control-label">Notes</label>
                     <div class="col-md-6">
-                        <input type="text" name="notes" class="form-control" value="{{old('notes')}}">
+                        <input type="text" name="notes" class="form-control"value="{{old('notes')}}">
                     </div>
                 </div>
                 <div class="form-group">
@@ -147,101 +145,68 @@
 @section('scripts')
 <script>
 var item_table = initDatatable('#item-datatable');
-var counter = $("#item-datatable").dataTable().fnGetNodes().length;
-
-var coaRequests = {};
-var allocationRequests = {};
-var coaCache = null;
-var allocationCache = null;
-
-$('#addItemRow').on('click', function () {
-    var rowIndex = counter;
-
-    item_table.row.add([
+var counter = $("#item-datatabl").dataTable().fnGetNodes().length;
+$('#addItemRow').on( 'click', function () {
+    item_table.row.add( [
         '<a href="javascript:void(0)" class="remove-row btn btn-danger"><i class="fa fa-trash"></i></a>',
-        '<div class="@if(access_is_allowed_to_view("create.coa")) input-group @endif">'
-            + '<select id="coa-id-' + rowIndex + '" name="coa_id[]" class="selectize" style="width: 100%;" data-placeholder="Choose one.." required="">'
-                + '<option></option>'
-                @foreach($list_coa as $coa)
-                @if((request()->get('database_name') === 'p_personalfinance' || request()->get('database_name') === 'p_test')
-                    && auth()->user()->name !== 'lioni'
-                    && preg_match('/lioni/i', $coa->name))
-                @else
-                    + '<option value="{{$coa->id}}">{{ $coa->account }}</option>'
-                @endif
-                @endforeach
-            + '</select>'
-            @if(access_is_allowed_to_view('create.coa'))
-            + '<span class="input-group-btn">'
-                + '<a href="#modal-coa-expense" onclick="resetForm(' + rowIndex + ')" class="btn btn-effect-ripple btn-primary" data-toggle="modal">'
-                    + '<i class="fa fa-plus"></i>'
-                + '</a>'
-            + '</span>'
+        '<div class="@if(access_is_allowed_to_view("create.coa")) input-group @endif"><select id="coa-id-'+counter+'" name="coa_id[]" class="selectize" style="width: 100%;" data-placeholder="Choose one.." required="">'
+            +'<option ></option>'
+            @foreach($list_coa as $coa)
+            @if((request()->get('database_name') === 'p_personalfinance' || request()->get('database_name') === 'p_test') 
+                && auth()->user()->name !== 'lioni' 
+                && preg_match('/lioni/i', $coa->name))
+            @else
+                +'<option value="{{$coa->id}}">{{ $coa->account }}</option>'
             @endif
-        + '</div>',
+           @endforeach
+        +'</select>'
+        @if(access_is_allowed_to_view('create.coa'))
+        +'<span class="input-group-btn">'
+            +'<a href="#modal-coa-expense" onclick=resetForm('+counter+') class="btn btn-effect-ripple btn-primary" data-toggle="modal">'
+                +'<i class="fa fa-plus"></i>'
+            +'</a>'
+        +'</span>'
+        @endif
+        +'</div>',
         '<input type="text" name="detail_notes[]" required="" class="form-control" value="" />',
-        '<input type="text" id="amount-' + rowIndex + '" required="" name="amount[]" class="form-control format-price-alt row-total text-right calculate" value="0" />',
-        '<div class="@if(access_is_allowed_to_view("create.allocation")) input-group @endif">'
-            + '<select required="" id="allocation-id-' + rowIndex + '" name="allocation_id[]" class="selectize" style="width: 100%;" data-placeholder="Choose one..">'
-                @foreach($list_allocation as $allocation)
-                + '<option value="{{$allocation->id}}">{{$allocation->name}}</option>'
-                @endforeach
-            + '</select>'
-            @if(access_is_allowed_to_view('create.allocation'))
-            + '<span class="input-group-btn">'
-                + '<a href="#modal-allocation" onclick="resetForm(' + rowIndex + ')" class="btn btn-effect-ripple btn-primary" data-toggle="modal">'
-                    + '<i class="fa fa-plus"></i>'
-                + '</a>'
-            + '</span>'
-            @endif
-        + '</div>',
-    ]).draw(false);
+        '<input type="text" id="amount-'+counter+'" required="" name="amount[]" class="form-control format-price-alt row-total text-right calculate" value="0" class="amountId" />',
+        '<div class="@if(access_is_allowed_to_view("create.allocation")) input-group @endif"><select required="" id="allocation-id-'+counter+'" name="allocation_id[]" class="selectize" style="width: 100%;" data-placeholder="Choose one..">'
+            @foreach($list_allocation as $allocation)
+            +'<option value="{{$allocation->id}}">{{$allocation->name}}</option>'
+            @endforeach
+        +'</select>'
+        @if(access_is_allowed_to_view('create.allocation'))
+        +'<span class="input-group-btn">'
+            +'<a href="#modal-allocation" onclick=resetForm('+counter+') class="btn btn-effect-ripple btn-primary" data-toggle="modal">'
+                +'<i class="fa fa-plus"></i>'
+            +'</a>'
+        +'</span>'
+        @endif
+        +'</div>',
+    ] ).draw( false );
 
-    initSelectize('#coa-id-' + rowIndex);
-    initSelectize('#allocation-id-' + rowIndex);
+    initSelectize('#coa-id-'+counter);
+    initSelectize('#allocation-id-'+counter);
     initFormatNumber();
-
-    $("textarea").off("click").on("click", function () {
-        $(this).select();
+    $("textarea").on("click", function () {
+       $(this).select();
     });
-    $("input[type='text']").off("click").on("click", function () {
-        $(this).select();
+    $("input[type='text']").on("click", function () {
+       $(this).select();
     });
-    $('.calculate').off('keyup').on('keyup', function () {
+    $('.calculate').keyup(function(){ 
         calculate();
     });
 
-    // Fetch once per session/cache; avoid racing with Blade options or modal updates
-    reloadAllocation(rowIndex);
-    reloadCoaExpense(rowIndex);
-
+    reloadAllocation(counter);
+    reloadCoaExpense(counter);
     counter++;
-});
+} );
 
-$('#item-datatable tbody').on('click', '.remove-row', function () {
-    var $row = $(this).closest('tr');
-    var rowIndex = extractRowIndex($row);
-
-    if (rowIndex !== null) {
-        if (coaRequests[rowIndex]) {
-            coaRequests[rowIndex].abort();
-            delete coaRequests[rowIndex];
-        }
-        if (allocationRequests[rowIndex]) {
-            allocationRequests[rowIndex].abort();
-            delete allocationRequests[rowIndex];
-        }
-    }
-
-    item_table.row($row).remove().draw();
+$('#item-datatable tbody').on( 'click', '.remove-row', function () {
+    item_table.row( $(this).parents('tr') ).remove().draw();
     calculate();
-});
-
-function extractRowIndex($row) {
-    var id = $row.find('select[id^="coa-id-"]').attr('id') || '';
-    var match = id.match(/^coa-id-(\d+)$/);
-    return match ? match[1] : null;
-}
+} );
 
 $(document).on("keypress", 'form', function (e) {
     var code = e.keyCode || e.which;
@@ -251,193 +216,98 @@ $(document).on("keypress", 'form', function (e) {
     }
 });
 
-$('.calculate').keyup(function () {
+$('.calculate').keyup(function(){ 
     calculate();
 });
 
-$(function () {
+$(function() {
     calculate();
 });
 
 function calculate() {
     var rows = $("#item-datatable").dataTable().fnGetNodes();
     var total = 0;
-    for (var i = 0; i < rows.length; i++) {
+    for(var i=0;i<rows.length;i++)
+    {       
         total += dbNum($(rows[i]).find(".row-total").val());
-    }
+    }    
     $('#total').val(appNum(total));
     $('#totalAmount').html(appNum(total));
 }
 
-function applySelectizeOptions(selectize, list, preserveValue) {
-    if (!selectize || !Array.isArray(list)) return;
-
-    var currentValue = preserveValue || selectize.getValue();
-    selectize.clearOptions();
-    selectize.addOption(list);
-    selectize.refreshOptions(false);
-
-    if (currentValue) {
-        selectize.setValue(currentValue, true);
-    }
-}
-
 function addNewAllocationInSelectize(index, result) {
-    // Cancel any in-flight allocation reload for this row so it cannot overwrite the new item
-    if (allocationRequests[index]) {
-        allocationRequests[index].abort();
-        delete allocationRequests[index];
-    }
-
-    var $target = $('#allocation-id-' + index);
-    if ($target.length && $target[0].selectize) {
-        var selectize = $target[0].selectize;
-        selectize.addOption({ value: result.code, text: result.name });
-        selectize.addItem(result.code);
-    }
-
-    if (Array.isArray(allocationCache)) {
-        var exists = allocationCache.some(function (item) {
-            return String(item.value) === String(result.code);
-        });
-        if (!exists) {
-            allocationCache.push({ value: result.code, text: result.name });
-        }
-    }
+    var selectize = $("#allocation-id-"+index)[0].selectize;
+    selectize.addOption({value:result.code,text:result.name});
+    selectize.addItem(result.code);
 
     for (var i = 0; i < counter; i++) {
-        if (i != index) {
-            var $other = $('#allocation-id-' + i);
-            if ($other.length && $other[0].selectize) {
-                $other[0].selectize.addOption({ value: result.code, text: result.name });
+        if(i != index){
+            if($('#allocation-id-'+i).length != 0){
+                var allocation = $('#allocation-id-'+i)[0].selectize;
+                allocation.addOption({value:result.code,text:result.name});    
             }
         }
-    }
-}
+    };
+}            
 
-function reloadAllocation(rowIndex, forceRefresh) {
-    var $select = $('#allocation-id-' + rowIndex);
-    if (!$select.length || !$select[0].selectize) return;
-
-    var selectize = $select[0].selectize;
-
-    if (allocationCache && !forceRefresh) {
-        applySelectizeOptions(selectize, allocationCache);
-        return;
-    }
-
-    if (allocationRequests[rowIndex]) {
-        allocationRequests[rowIndex].abort();
-    }
-
-    var requestSeq = (allocationRequests[rowIndex] ? allocationRequests[rowIndex]._seq : 0) + 1;
-
-    allocationRequests[rowIndex] = $.ajax({
+function reloadAllocation(counter)
+{
+    $.ajax({
         url: "{{URL::to('master/allocation/list')}}",
-        success: function (data) {
-            var $current = $('#allocation-id-' + rowIndex);
-            if (!$current.length || !$current[0].selectize) return;
-            if (!allocationRequests[rowIndex] || allocationRequests[rowIndex]._seq !== requestSeq) return;
+        success: function(data) {
+            console.log(data);
+            var allocation = $('#allocation-id-'+counter)[0].selectize;
+            allocation.load(function(callback) {
+                callback(eval(JSON.stringify(data.lists)));
+            });
 
-            var list = Array.isArray(data.lists) ? data.lists : [];
-            allocationCache = list;
-            applySelectizeOptions($current[0].selectize, list);
-        },
-        error: function (xhr, status) {
-            if (status !== 'abort') {
-                // Keep Blade-rendered options intact on error
-            }
-        },
-        complete: function () {
-            if (allocationRequests[rowIndex] && allocationRequests[rowIndex]._seq === requestSeq) {
-                delete allocationRequests[rowIndex];
-            }
+        }, error: function(data) {
+            
         }
     });
-    allocationRequests[rowIndex]._seq = requestSeq;
 }
 
-function resetForm(index) {
+function resetForm(index){
     $("#button-coa").html("Save");
     $("#name-coa").val("");
     $("#index").val(index);
     $("#button-allocation").html("Save");
     $("#name-allocation").val("");
+
 }
 
 function addNewCoaInSelectize(index, result) {
-    // Cancel any in-flight COA reload for this row so it cannot overwrite the new item
-    if (coaRequests[index]) {
-        coaRequests[index].abort();
-        delete coaRequests[index];
-    }
-
-    var $target = $('#coa-id-' + index);
-    if ($target.length && $target[0].selectize) {
-        var selectize = $target[0].selectize;
-        selectize.addOption({ value: result.code, text: result.name });
-        selectize.addItem(result.code);
-    }
-
-    if (Array.isArray(coaCache)) {
-        var exists = coaCache.some(function (item) {
-            return String(item.value) === String(result.code);
-        });
-        if (!exists) {
-            coaCache.push({ value: result.code, text: result.name });
-        }
-    }
+    var selectize = $("#coa-id-"+index)[0].selectize;
+    selectize.addOption({value:result.code,text:result.name});
+    selectize.addItem(result.code);
 
     for (var i = 0; i < counter; i++) {
-        if (i != index) {
-            var $other = $('#coa-id-' + i);
-            if ($other.length && $other[0].selectize) {
-                $other[0].selectize.addOption({ value: result.code, text: result.name });
+        if(i != index){
+            if($('#coa-id-'+i).length != 0){
+                var coa = $('#coa-id-'+i)[0].selectize;
+                coa.addOption({value:result.code,text:result.name});
             }
         }
-    }
+
+    };
 }
 
-function reloadCoaExpense(rowIndex, forceRefresh) {
-    var $select = $('#coa-id-' + rowIndex);
-    if (!$select.length || !$select[0].selectize) return;
-
-    var selectize = $select[0].selectize;
-
-    if (coaCache && !forceRefresh) {
-        applySelectizeOptions(selectize, coaCache);
-        return;
-    }
-
-    if (coaRequests[rowIndex]) {
-        coaRequests[rowIndex].abort();
-    }
-
-    var requestSeq = (coaRequests[rowIndex] ? coaRequests[rowIndex]._seq : 0) + 1;
-
-    coaRequests[rowIndex] = $.ajax({
+function reloadCoaExpense(counter)
+{
+    $.ajax({
         url: '{{url("master/coa/ajax/list/position/expense")}}',
-        success: function (data) {
-            var $current = $('#coa-id-' + rowIndex);
-            if (!$current.length || !$current[0].selectize) return;
-            if (!coaRequests[rowIndex] || coaRequests[rowIndex]._seq !== requestSeq) return;
+        success: function(data) {
+            console.log(data);
+            var coa = $('#coa-id-'+counter)[0].selectize;
+            coa.load(function(callback) {
+                callback(eval(JSON.stringify(data.lists)));
+            });
 
-            var list = Array.isArray(data.lists) ? data.lists : [];
-            coaCache = list;
-            applySelectizeOptions($current[0].selectize, list);
-        },
-        error: function (xhr, status) {
-            if (status !== 'abort') {
-                swal('Failed', 'Something went wrong');
-            }
-        },
-        complete: function () {
-            if (coaRequests[rowIndex] && coaRequests[rowIndex]._seq === requestSeq) {
-                delete coaRequests[rowIndex];
-            }
+        }, error: function(data) {
+            swal('Failed', 'Something went wrong');
         }
     });
-    coaRequests[rowIndex]._seq = requestSeq;
 }
+
 </script>
 @stop
