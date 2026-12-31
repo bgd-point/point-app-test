@@ -93,7 +93,7 @@ class RecalculateMJ extends Command
             ->orderBy('journal.subledger_id')
             ->get();
 
-          $form_date = '2026-07-31 23:59:59';
+          $form_date = '2026-10-31 23:59:59';
           $form_number = FormulirHelper::number('point-accounting-memo-journal', $form_date);
 
           $formulir = new Formulir;
@@ -102,7 +102,7 @@ class RecalculateMJ extends Command
           $formulir->updated_at = $form_date;
           $formulir->form_number = $form_number['form_number'];
           $formulir->form_raw_number = $form_number['raw'];
-          $formulir->notes = 'Koreksi Journal Sediaan ' . $coa->name . ' 2026-07-31';
+          $formulir->notes = 'Koreksi Journal Sediaan ' . $coa->name . ' 2026-10-31';
           $formulir->approval_to = 1;
           $formulir->approval_status = 1;
           $formulir->approval_message = '';
@@ -124,54 +124,54 @@ class RecalculateMJ extends Command
 
             $balance = (float) $correction->balance;
 
-            // 1
-            if ($correction->subledger_id === 86) {
-                $correction->balance = 27854765770.8788;
-            }
-            // 2
-            if ($correction->subledger_id === 250) {
-                $correction->balance = -538141449716.762;
-            }
-            // 3
-            if ($correction->subledger_id === 347) {
-                $correction->balance = -16929409626.0452;
-            }
-            // 4
-            if ($correction->subledger_id === 370) {
-                $correction->balance = -54186275474.4436;
-            }
-            // 5
-            if ($correction->subledger_id === 390) {
-                $correction->balance = -49877179805.4726;
-            }
-            // 6
-            if ($correction->subledger_id === 391) {
-                $correction->balance = -431660894971.262;
-            }
-            // 7
-            if ($correction->subledger_id === 399) {
-                $correction->balance = -12304058049.1472;
-            }
-            // 8
-            if ($correction->subledger_id === 416) {
-                $correction->balance = -383138068082.629;
-            }
-            // 9
-            if ($correction->subledger_id === 448) {
-                $correction->balance = -145941577303.706;
-            }
-            // 10
-            if ($correction->subledger_id === 449) {
-                $correction->balance = -2733433589809.89;
-            }
-            // 11
-            if ($correction->subledger_id === 481) {
-                $correction->balance = -113530669750.391;
-            }
-            // 12
-            if ($correction->subledger_id === 628) {
-                $correction->balance = 18821555657.1335;
-            }
+            // // 1
+            // if ($correction->subledger_id === 86) {
+            //     $correction->balance = 27854765770.8788;
+            // }
+            // // 2
+            // if ($correction->subledger_id === 250) {
+            //     $correction->balance = -538141449716.762;
+            // }
+            // // 3
+            // if ($correction->subledger_id === 347) {
+            //     $correction->balance = -16929409626.0452;
+            // }
+            // // 4
+            // if ($correction->subledger_id === 370) {
+            //     $correction->balance = -54186275474.4436;
+            // }
+            // // 5
+            // if ($correction->subledger_id === 390) {
+            //     $correction->balance = -49877179805.4726;
+            // }
+            // // 6
+            // if ($correction->subledger_id === 391) {
+            //     $correction->balance = -431660894971.262;
+            // }
+            // // 7
+            // if ($correction->subledger_id === 399) {
+            //     $correction->balance = -12304058049.1472;
+            // }
+            // // 8
+            // if ($correction->subledger_id === 416) {
+            //     $correction->balance = -383138068082.629;
+            // }
+            // // 9
+            // if ($correction->subledger_id === 448) {
+            //     $correction->balance = -145941577303.706;
+            // }
+            // // 10
+            // if ($correction->subledger_id === 449) {
+            //     $correction->balance = -2733433589809.89;
+            // }
+            // // 11
+            // if ($correction->subledger_id === 481) {
+            //     $correction->balance = -113530669750.391;
+            // }
+            // // 12
+            // if ($correction->subledger_id === 628) {
+            //     $correction->balance = 18821555657.1335;
+            // }
 
             $this->comment($correction->subledger_id . ' = ' . $correction->balance);
 
@@ -179,7 +179,7 @@ class RecalculateMJ extends Command
             $memo_journal_detail = new MemoJournalDetail;
             $memo_journal_detail->memo_journal_id = $memo_journal->id;
             $memo_journal_detail->coa_id = $correction->coa_id;
-            $memo_journal_detail->description = 'Koreksi Journal Sediaan ' . $correction->coa_name . ' 2026-07-31';
+            $memo_journal_detail->description = 'Koreksi Journal Sediaan ' . $correction->coa_name . ' 2026-10-31';
             $memo_journal_detail->debit = 0;
             $memo_journal_detail->credit = $correction->balance;
             $memo_journal_detail->form_journal_id = $formulir->id;
@@ -192,7 +192,7 @@ class RecalculateMJ extends Command
             $memo_journal_detail = new MemoJournalDetail;
             $memo_journal_detail->memo_journal_id = $memo_journal->id;
             $memo_journal_detail->coa_id = 50;
-            $memo_journal_detail->description = 'Koreksi Journal Sediaan ' . $correction->coa_name . ' 2026-07-31';
+            $memo_journal_detail->description = 'Koreksi Journal Sediaan ' . $correction->coa_name . ' 2026-10-31';
             $memo_journal_detail->debit = $correction->balance;
             $memo_journal_detail->credit = 0;
             $memo_journal_detail->form_journal_id = $formulir->id;
