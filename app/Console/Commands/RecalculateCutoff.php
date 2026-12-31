@@ -1827,7 +1827,7 @@ class RecalculateCutoff extends Command
 
             foreach ($inventories as $inventory) {
                 $last = Inventory::where('item_id', '=', $inventory->item_id)
-                    ->where('form_date', '<', '2026-07-31 23:59:59')
+                    ->where('form_date', '<', '2026-10-31 23:59:59')
                     ->where('warehouse_id', '=', $inventory->warehouse_id)
                     ->orderBy('form_date', 'desc')
                     ->orderBy('formulir_id', 'desc')
@@ -1835,7 +1835,7 @@ class RecalculateCutoff extends Command
                     ->first();
                 
                 $lastVal = Inventory::where('item_id', '=', $inventory->item_id)
-                    ->where('form_date', '<', '2026-07-31 23:59:59')
+                    ->where('form_date', '<', '2026-10-31 23:59:59')
                     ->orderBy('form_date', 'desc')
                     ->orderBy('formulir_id', 'desc')
                     ->orderBy('id', 'desc')
@@ -2084,7 +2084,7 @@ class RecalculateCutoff extends Command
                 $this->comment('Processing item ' . $item->code . ' with COGS ' . $value . ' and total inventories: ' . count($inventories));
                 foreach ($inventories as $inventory) {
                     $last = Inventory::where('item_id', '=', $inventory->item_id)
-                        ->where('form_date', '<', '2026-07-31 23:59:59')
+                        ->where('form_date', '<', '2026-10-31 23:59:59')
                         ->where('warehouse_id', '=', $inventory->warehouse_id)
                         ->orderBy('form_date', 'desc')
                         ->orderBy('formulir_id', 'desc')
@@ -2104,7 +2104,7 @@ class RecalculateCutoff extends Command
                     }
                         
                     // TODO: Delete all item from warehouse to, so cogs, total quantity, total value is reset to 0
-                    $form_date = '2026-08-01 00:00:00';
+                    $form_date = '2026-11-01 00:00:00';
                     $form_number = FormulirHelper::number('point-inventory-stock-correction', $form_date);
 
                     $formulir = new Formulir;
@@ -2113,7 +2113,7 @@ class RecalculateCutoff extends Command
                     $formulir->updated_at = $form_date;
                     $formulir->form_number = $form_number['form_number'];
                     $formulir->form_raw_number = $form_number['raw'];
-                    $formulir->notes = 'Cutoff Stock 2026-08-01';
+                    $formulir->notes = 'Cutoff Stock 2026-11-01';
                     $formulir->approval_to = 1;
                     $formulir->approval_status = 1;
                     $formulir->approval_message = '';
@@ -2133,14 +2133,14 @@ class RecalculateCutoff extends Command
                     $stock_correction_item->item_id = $item->id;
                     $stock_correction_item->stock_in_database = $last->total_quantity;
                     $stock_correction_item->quantity_correction = $last->total_quantity;
-                    $stock_correction_item->correction_notes = 'Cutoff Stock 2026-08-01';
+                    $stock_correction_item->correction_notes = 'Cutoff Stock 2026-11-01';
                     $unit = $stock_correction_item->item->unit()->first();
                     $stock_correction_item->unit = $unit->name;
                     $stock_correction_item->converter = $unit->converter;
                     $stock_correction_item->save();
 
                     $inventory = new Inventory;
-                    $inventory->form_date = '2026-08-01 00:00:00';
+                    $inventory->form_date = '2026-11-01 00:00:00';
                     $inventory->formulir_id = $stock_correction->formulir_id;
                     $inventory->warehouse_id = $stock_correction->warehouse_id;
                     $inventory->item_id = $stock_correction_item->item_id;
