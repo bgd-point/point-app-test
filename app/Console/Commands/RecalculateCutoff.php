@@ -2091,6 +2091,13 @@ class RecalculateCutoff extends Command
                         ->orderBy('id', 'desc')
                         ->first();
 
+                    $lastVal = Inventory::where('item_id', '=', $inventory->item_id)
+                      ->where('form_date', '<', '2026-11-30 23:59:59')
+                      ->orderBy('form_date', 'desc')
+                      ->orderBy('formulir_id', 'desc')
+                      ->orderBy('id', 'desc')
+                      ->first();
+
                     if (!$last) {
                         // $this->comment('No inventory found for item ' . $item->code . ' in warehouse ' . $inventory->warehouse_id);
                         continue;
@@ -2145,8 +2152,8 @@ class RecalculateCutoff extends Command
                     $inventory->warehouse_id = $stock_correction->warehouse_id;
                     $inventory->item_id = $stock_correction_item->item_id;
                     $inventory->quantity = $stock_correction_item->quantity_correction;
-                    $inventory->price = $value / $stock_correction_item->quantity_correction ?? 0;
-                    $inventory->cogs = $value / $stock_correction_item->quantity_correction ?? 0;
+                    $inventory->price = $value / $lastVal->total_quantity_all ?? 0;
+                    $inventory->cogs = $value / $lastVal->total_quantity_all ?? 0;
                     
                     if ($inventory->quantity < 0) {
                         $inventory->quantity *= -1;
@@ -2165,7 +2172,7 @@ class RecalculateCutoff extends Command
                         $position = JournalHelper::position($stock_correction_item->item->account_asset_id);
 
                         // $cost_of_sales = InventoryHelper::getCostOfSales($form_date, $stock_correction_item->item_id, $stock_correction->warehouse_id);
-                        $cost_of_sales = $value / $stock_correction_item->quantity_correction ?? 0;
+                        $cost_of_sales = $value / $lastVal->total_quantity_all ?? 0;
                         $cost_of_sales = $cost_of_sales * $stock_correction_item->quantity_correction;
 
                         $journal = new Journal();
