@@ -93,7 +93,7 @@ class RecalculateMJ extends Command
             ->orderBy('journal.subledger_id')
             ->get();
 
-          $form_date = '2026-10-31 23:59:59';
+          $form_date = '2026-11-30 23:59:59';
           $form_number = FormulirHelper::number('point-accounting-memo-journal', $form_date);
 
           $formulir = new Formulir;
@@ -102,7 +102,7 @@ class RecalculateMJ extends Command
           $formulir->updated_at = $form_date;
           $formulir->form_number = $form_number['form_number'];
           $formulir->form_raw_number = $form_number['raw'];
-          $formulir->notes = 'Koreksi Journal Sediaan ' . $coa->name . ' 2026-10-31';
+          $formulir->notes = 'Koreksi Journal Sediaan ' . $coa->name . ' 2026-11-30';
           $formulir->approval_to = 1;
           $formulir->approval_status = 1;
           $formulir->approval_message = '';
@@ -179,7 +179,7 @@ class RecalculateMJ extends Command
             $memo_journal_detail = new MemoJournalDetail;
             $memo_journal_detail->memo_journal_id = $memo_journal->id;
             $memo_journal_detail->coa_id = $correction->coa_id;
-            $memo_journal_detail->description = 'Koreksi Journal Sediaan ' . $correction->coa_name . ' 2026-10-31';
+            $memo_journal_detail->description = 'Koreksi Journal Sediaan ' . $correction->coa_name . ' 2026-11-30';
             $memo_journal_detail->debit = 0;
             $memo_journal_detail->credit = $correction->balance;
             $memo_journal_detail->form_journal_id = $formulir->id;
@@ -192,7 +192,7 @@ class RecalculateMJ extends Command
             $memo_journal_detail = new MemoJournalDetail;
             $memo_journal_detail->memo_journal_id = $memo_journal->id;
             $memo_journal_detail->coa_id = 50;
-            $memo_journal_detail->description = 'Koreksi Journal Sediaan ' . $correction->coa_name . ' 2026-10-31';
+            $memo_journal_detail->description = 'Koreksi Journal Sediaan ' . $correction->coa_name . ' 2026-11-30';
             $memo_journal_detail->debit = $correction->balance;
             $memo_journal_detail->credit = 0;
             $memo_journal_detail->form_journal_id = $formulir->id;
